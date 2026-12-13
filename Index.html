@@ -1,0 +1,2789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SevaPulse | Live Citizen Wait-Time &amp; Service Experience Monitor</title>
+  <!-- Google Fonts: Inter for crisp civic typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & DIGITAL INDIA CIVIC-TECH THEME VARIABLES
+       ========================================================================== */
+    :root {
+      /* Brand & Core Surfaces */
+      --gov-black: #0f172a;
+      --gov-navy: #1e3a8a;
+      --gov-blue: #2563eb;
+      --gov-blue-dark: #1d4ed8;
+      --gov-blue-light: #eff6ff;
+      --india-saffron: #f97316;
+      --india-emerald: #059669;
+      --gov-bg: #f1f5f9;
+      --gov-surface: #ffffff;
+      --gov-surface-alt: #f8fafc;
+
+      /* Borders & Dividers */
+      --gov-border: #e2e8f0;
+      --gov-border-strong: #94a3b8;
+
+      /* Typography Colors */
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      /* Semantic Status Palette */
+      --status-green: #047857;
+      --status-green-bg: #ecfdf5;
+      --status-green-border: #a7f3d0;
+
+      --status-amber: #b45309;
+      --status-amber-bg: #fffbeb;
+      --status-amber-border: #fde68a;
+
+      --status-red: #b91c1c;
+      --status-red-bg: #fef2f2;
+      --status-red-border: #fecaca;
+
+      /* Elevation & Radii */
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.16);
+
+      /* Fonts */
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      /* Transitions */
+      --transition-fast: 160ms cubic-bezier(0.2, 0, 0, 1);
+      --transition-med: 260ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    /* ==========================================================================
+       2. RESET & BASE STYLES
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--gov-bg);
+      color: var(--text-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--india-saffron);
+      outline-offset: 2px;
+    }
+
+    /* ==========================================================================
+       3. TOP NAVIGATION HEADER & VIEW MODE SWITCHER
+       ========================================================================== */
+    .gov-header {
+      background: linear-gradient(90deg, #0f172a 0%, #172554 100%);
+      color: #ffffff;
+      border-bottom: 3px solid var(--india-saffron);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: var(--shadow-md);
+    }
+
+    .gov-header-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .gov-crown-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 800;
+      font-size: 1.2rem;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      padding-right: 0.9rem;
+      border-right: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .brand-pulse-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--india-saffron) 0%, #ea580c 100%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(249, 115, 22, 0.45);
+    }
+
+    .brand-pulse-icon svg {
+      width: 20px;
+      height: 20px;
+      stroke: #ffffff;
+      fill: none;
+      stroke-width: 2.5;
+    }
+
+    .service-title-wrap {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .service-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+
+    .service-subtitle {
+      font-size: 0.75rem;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin-top: 2px;
+    }
+
+    .phase-tag {
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #6ee7b7;
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.08rem 0.45rem;
+      border-radius: 4px;
+    }
+
+    /* Segmented View Mode Switcher */
+    .mode-switcher {
+      display: inline-flex;
+      background: rgba(15, 23, 42, 0.75);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      gap: 4px;
+    }
+
+    .mode-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0.95rem;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all var(--transition-fast);
+    }
+
+    .mode-btn:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .mode-btn.active {
+      background: #ffffff;
+      color: var(--gov-black);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+    }
+
+    .mode-btn .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #64748b;
+    }
+
+    .mode-btn.active .dot.ops {
+      background: var(--gov-blue);
+    }
+
+    .mode-btn.active .dot.citizen {
+      background: var(--india-emerald);
+    }
+
+    /* Live Telemetry Sub-bar */
+    .telemetry-strip {
+      background: var(--gov-navy);
+      color: #e0e7ff;
+      font-size: 0.78rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .telemetry-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 0.42rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .live-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-weight: 600;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7);
+      animation: pulse-ring 2s infinite;
+    }
+
+    @keyframes pulse-ring {
+      0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); }
+      70% { box-shadow: 0 0 0 7px rgba(52, 211, 153, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+    }
+
+    /* ==========================================================================
+       4. MAIN CONTAINER & VIEW TRANSITIONS
+       ========================================================================== */
+    .main-wrapper {
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+      flex: 1;
+    }
+
+    .view-section {
+      display: none;
+      animation: fadeSlideIn 0.28s ease-out;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ==========================================================================
+       5. SHARED CARD, BADGE & BUTTON PRIMITIVES
+       ========================================================================== */
+    .card {
+      background: var(--gov-surface);
+      border: 1px solid var(--gov-border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      padding: 1.25rem;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .card-subtitle {
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+      margin-top: 0.2rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .badge-green {
+      background: var(--status-green-bg);
+      color: var(--status-green);
+      border-color: var(--status-green-border);
+    }
+
+    .badge-amber {
+      background: var(--status-amber-bg);
+      color: var(--status-amber);
+      border-color: var(--status-amber-border);
+    }
+
+    .badge-red {
+      background: var(--status-red-bg);
+      color: var(--status-red);
+      border-color: var(--status-red-border);
+    }
+
+    .badge-blue {
+      background: var(--gov-blue-light);
+      color: var(--gov-blue-dark);
+      border-color: #bfdbfe;
+    }
+
+    .badge-neutral {
+      background: #f1f5f9;
+      color: #475569;
+      border-color: #cbd5e1;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.55rem 1rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      transition: all var(--transition-fast);
+    }
+
+    .btn-primary {
+      background: var(--india-emerald);
+      color: #ffffff;
+      box-shadow: 0 2px 0 #065f46;
+    }
+
+    .btn-primary:hover {
+      background: #047857;
+    }
+
+    .btn-secondary {
+      background: var(--gov-blue);
+      color: #ffffff;
+      box-shadow: 0 2px 0 #1e40af;
+    }
+
+    .btn-secondary:hover {
+      background: var(--gov-blue-dark);
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--text-primary);
+      border-color: var(--gov-border-strong);
+    }
+
+    .btn-outline:hover {
+      background: var(--gov-surface-alt);
+      border-color: var(--gov-black);
+    }
+
+    /* ==========================================================================
+       6. VIEW 1: OFFICER CONTROL ROOM STYLES
+       ========================================================================== */
+    .filter-bar {
+      background: var(--gov-surface);
+      border: 1px solid var(--gov-border);
+      border-left: 5px solid var(--india-saffron);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .filter-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      flex: 1;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      min-width: 230px;
+      flex: 1;
+      max-width: 330px;
+    }
+
+    .control-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+    }
+
+    .gov-select {
+      appearance: none;
+      background-color: #ffffff;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230f172a' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.75rem center;
+      background-size: 16px;
+      border: 2px solid var(--gov-black);
+      border-radius: var(--radius-sm);
+      padding: 0.5rem 2.25rem 0.5rem 0.75rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      transition: border-color var(--transition-fast);
+    }
+
+    .gov-select:hover {
+      border-color: var(--gov-blue);
+    }
+
+    .active-intervention-banner {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: var(--gov-blue-light);
+      border: 1px solid #bfdbfe;
+      color: var(--gov-blue-dark);
+      padding: 0.52rem 0.9rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    /* 3 Headline KPI Cards Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .kpi-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-top: 4px solid var(--gov-navy);
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .kpi-card.kpi-wait { border-top-color: var(--gov-blue); }
+    .kpi-card.kpi-sat { border-top-color: var(--india-emerald); }
+    .kpi-card.kpi-equity { border-top-color: var(--india-saffron); }
+
+    .kpi-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .kpi-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+    }
+
+    .kpi-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: 0.65rem;
+      margin: 0.65rem 0 0.4rem;
+    }
+
+    .kpi-big-num {
+      font-size: 2.35rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      color: var(--text-primary);
+    }
+
+    .kpi-delta {
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .delta-good { color: var(--status-green); }
+    .delta-warn { color: var(--status-amber); }
+    .delta-bad { color: var(--status-red); }
+
+    .kpi-foot {
+      margin-top: 0.85rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--gov-border);
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+    }
+
+    /* Satisfaction Target Gauge Bar */
+    .gauge-wrap {
+      margin: 0.5rem 0 0.25rem;
+    }
+
+    .gauge-track {
+      position: relative;
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: visible;
+    }
+
+    .gauge-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--gov-blue), var(--india-emerald));
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .gauge-target-marker {
+      position: absolute;
+      top: -5px;
+      bottom: -5px;
+      width: 3px;
+      background: var(--gov-black);
+      left: 85%;
+      z-index: 2;
+    }
+
+    .gauge-target-label {
+      position: absolute;
+      top: -21px;
+      left: 85%;
+      transform: translateX(-50%);
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--gov-black);
+      white-space: nowrap;
+    }
+
+    .dept-mini-bars {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      margin-top: 0.65rem;
+    }
+
+    .dept-mini-item {
+      background: var(--gov-surface-alt);
+      padding: 0.35rem 0.5rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--gov-border);
+      font-size: 0.72rem;
+    }
+
+    /* Middle Analytics Grid: Chart (Left) + Quick Action Levers (Right) */
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Interactive Chart Container */
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.75rem;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-weight: 500;
+    }
+
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+    }
+
+    .chart-stage {
+      position: relative;
+      width: 100%;
+      height: 295px;
+      background: var(--gov-surface-alt);
+      border: 1px solid var(--gov-border);
+      border-radius: var(--radius-md);
+      padding: 0.75rem;
+    }
+
+    #hourlyChartSvg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: var(--gov-black);
+      color: #ffffff;
+      padding: 0.6rem 0.8rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      transform: translate(-50%, -105%);
+      transition: opacity 120ms ease;
+      z-index: 20;
+      min-width: 190px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .chart-tooltip.visible {
+      opacity: 1;
+    }
+
+    /* Quick Action Levers Panel */
+    .interventions-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-left: 4px solid var(--gov-blue);
+    }
+
+    .intervention-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    .intervention-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.75rem 0.85rem;
+      border: 1px solid var(--gov-border);
+      border-radius: var(--radius-md);
+      background: var(--gov-surface-alt);
+      transition: all var(--transition-fast);
+      cursor: pointer;
+    }
+
+    .intervention-item:hover {
+      border-color: var(--gov-blue);
+      background: #ffffff;
+    }
+
+    .intervention-item.active {
+      background: var(--gov-blue-light);
+      border-color: var(--gov-blue);
+    }
+
+    .int-info {
+      flex: 1;
+    }
+
+    .int-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .int-desc {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      margin-top: 0.15rem;
+    }
+
+    .int-impact-pill {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--status-green);
+      background: var(--status-green-bg);
+      padding: 0.12rem 0.45rem;
+      border-radius: 4px;
+    }
+
+    /* Accessible Toggle Switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #94a3b8;
+      transition: 0.2s;
+      border-radius: 999px;
+    }
+
+    .slider::before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: 0.2s;
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+
+    .switch input:checked + .slider {
+      background-color: var(--india-emerald);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(20px);
+    }
+
+    .simulation-summary-box {
+      margin-top: 0.9rem;
+      padding: 0.75rem;
+      background: var(--gov-black);
+      color: #ffffff;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+    }
+
+    /* Department Breakdown Cards */
+    .section-heading-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.85rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .section-heading {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .dept-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .dept-card {
+      cursor: pointer;
+      border: 2px solid var(--gov-border);
+      transition: all var(--transition-fast);
+      position: relative;
+    }
+
+    .dept-card:hover {
+      border-color: var(--gov-blue);
+      box-shadow: var(--shadow-md);
+    }
+
+    .dept-card.selected {
+      border-color: var(--gov-blue);
+      background: #eff6ff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+    }
+
+    .dept-metrics-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      margin: 0.85rem 0;
+      padding: 0.65rem;
+      background: var(--gov-surface-alt);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--gov-border);
+    }
+
+    .dept-stat-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .dept-stat-val {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .dept-driver-tag {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      padding-top: 0.5rem;
+      border-top: 1px dashed var(--gov-border);
+    }
+
+    /* Feedback & Data Health Footer Widget */
+    .telemetry-footer-card {
+      background: var(--gov-surface);
+      border: 1px solid var(--gov-border);
+      border-top: 4px solid var(--gov-navy);
+      border-radius: var(--radius-md);
+      padding: 1.15rem 1.25rem;
+    }
+
+    .channels-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-top: 0.85rem;
+    }
+
+    .channel-box {
+      padding: 0.75rem;
+      border: 1px solid var(--gov-border);
+      border-radius: var(--radius-sm);
+      background: var(--gov-surface-alt);
+    }
+
+    .channel-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .channel-count {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin: 0.25rem 0;
+    }
+
+    .channel-meta {
+      font-size: 0.72rem;
+      color: var(--status-green);
+      font-weight: 600;
+    }
+
+    /* ==========================================================================
+       7. VIEW 2: CITIZEN LIVE PORTAL STYLES
+       ========================================================================== */
+    .citizen-hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+      border-bottom: 4px solid var(--india-saffron);
+    }
+
+    .citizen-hero-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    .citizen-hero h1 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin-bottom: 0.5rem;
+    }
+
+    .citizen-hero p {
+      color: #dbeafe;
+      font-size: 0.95rem;
+      max-width: 60ch;
+      margin-bottom: 1.25rem;
+    }
+
+    .search-box-row {
+      display: flex;
+      gap: 0.5rem;
+      max-width: 560px;
+    }
+
+    .citizen-search-input {
+      flex: 1;
+      padding: 0.75rem 1rem;
+      border: 2px solid #ffffff;
+      border-radius: var(--radius-sm);
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--gov-black);
+      background: #ffffff;
+    }
+
+    .quick-postcodes {
+      margin-top: 0.65rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+    }
+
+    .postcode-chip {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      transition: background var(--transition-fast);
+    }
+
+    .postcode-chip:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .hero-feedback-cta-card {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+    }
+
+    /* Filter Pills Bar */
+    .citizen-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .filter-pill {
+      padding: 0.5rem 1rem;
+      border-radius: 999px;
+      border: 1px solid var(--gov-border-strong);
+      background: #ffffff;
+      color: var(--text-primary);
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all var(--transition-fast);
+    }
+
+    .filter-pill:hover {
+      border-color: var(--gov-blue);
+      color: var(--gov-blue);
+    }
+
+    .filter-pill.active {
+      background: var(--gov-black);
+      color: #ffffff;
+      border-color: var(--gov-black);
+    }
+
+    /* Live Centre Cards Grid */
+    .sites-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .site-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-top: 4px solid var(--gov-blue);
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .site-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .site-wait-highlight {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--gov-surface-alt);
+      border: 1px solid var(--gov-border);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+      margin: 0.85rem 0;
+    }
+
+    .site-wait-mins {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1;
+    }
+
+    .site-meta-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+      margin-bottom: 1rem;
+    }
+
+    .site-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Open Data & Privacy Notice Banner */
+    .opendata-banner {
+      background: #ffffff;
+      border: 1px solid var(--gov-border);
+      border-left: 5px solid var(--india-emerald);
+      border-radius: var(--radius-md);
+      padding: 1.35rem;
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    .api-preview-box {
+      background: var(--gov-black);
+      color: #e2e8f0;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-sm);
+      margin: 0.75rem 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      overflow-x: auto;
+    }
+
+    .http-method {
+      background: var(--india-emerald);
+      color: #ffffff;
+      font-weight: 700;
+      padding: 0.15rem 0.45rem;
+      border-radius: 3px;
+      margin-right: 0.5rem;
+    }
+
+    .privacy-box {
+      background: var(--gov-surface-alt);
+      border: 1px solid var(--gov-border);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       8. QUICK FEEDBACK MODAL & TOAST NOTIFICATION
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.18s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-dialog {
+      background: #ffffff;
+      width: 100%;
+      max-width: 520px;
+      border-radius: var(--radius-md);
+      border-top: 6px solid var(--india-saffron);
+      box-shadow: var(--shadow-lg);
+      padding: 1.5rem;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .form-field {
+      margin-bottom: 1.1rem;
+    }
+
+    .form-field label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+      color: var(--text-primary);
+    }
+
+    .rating-btn-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.5rem;
+    }
+
+    .rating-btn {
+      padding: 0.6rem 0.25rem;
+      border: 2px solid var(--gov-border-strong);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      transition: all var(--transition-fast);
+    }
+
+    .rating-btn:hover {
+      border-color: var(--gov-blue);
+    }
+
+    .rating-btn.selected {
+      background: var(--gov-blue);
+      border-color: var(--gov-blue);
+      color: #ffffff;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background: var(--gov-black);
+      color: #ffffff;
+      border-left: 5px solid #34d399;
+      padding: 0.95rem 1.25rem;
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-lg);
+      font-size: 0.88rem;
+      font-weight: 600;
+      z-index: 200;
+      transform: translateY(130%);
+      opacity: 0;
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      max-width: 400px;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* ==========================================================================
+       9. RESPONSIVE BREAKPOINTS
+       ========================================================================== */
+    @media (max-width: 1080px) {
+      .kpi-grid,
+      .dept-cards-grid,
+      .sites-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .analytics-grid,
+      .citizen-hero-grid,
+      .opendata-banner {
+        grid-template-columns: 1fr;
+      }
+
+      .channels-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 680px) {
+      .kpi-grid,
+      .dept-cards-grid,
+      .sites-grid,
+      .channels-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .gov-header-inner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .mode-switcher {
+        width: 100%;
+      }
+
+      .mode-btn {
+        flex: 1;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ========================================================================
+       TOP DIGITAL INDIA CIVIC-TECH HEADER & VIEW MODE SWITCHER
+       ======================================================================== -->
+  <header class="gov-header" role="banner">
+    <div class="gov-header-inner">
+      <div class="brand-group">
+        <div class="gov-crown-badge" aria-label="SevaPulse Digital Public Platform">
+          <span class="brand-pulse-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+          </span>
+          <span>SevaPulse</span>
+        </div>
+        <div class="service-title-wrap">
+          <div class="service-title">Live Citizen Wait-Time &amp; Service Experience Monitor</div>
+          <div class="service-subtitle">
+            <span class="phase-tag">Digital India Stack</span>
+            <span>Real-Time Queue &amp; Public Service Open Portal</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- View Mode Switcher -->
+      <nav class="mode-switcher" aria-label="Platform View Switcher">
+        <button type="button" class="mode-btn active" id="btnModeOps" data-mode="ops" aria-pressed="true">
+          <span class="dot ops"></span>
+          <span>1. Officer Control Room</span>
+        </button>
+        <button type="button" class="mode-btn" id="btnModeCitizen" data-mode="citizen" aria-pressed="false">
+          <span class="dot citizen"></span>
+          <span>2. Citizen Live Portal</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Live Status Strip -->
+  <div class="telemetry-strip">
+    <div class="telemetry-inner">
+      <div class="live-indicator">
+        <span class="pulse-dot"></span>
+        <span>LIVE CENTRE UPDATES ACTIVE</span>
+        <span style="opacity:0.7">|</span>
+        <span id="liveClock">Syncing live feed...</span>
+      </div>
+      <div>
+        <span>Connected: <strong>480+ Seva Kendras &amp; Hospitals</strong> · Update Speed: <strong>&lt; 30s</strong> · Privacy: <strong>Zero Aadhaar / Phone Stored</strong></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MAIN CONTENT SHELL
+       ======================================================================== -->
+  <main class="main-wrapper">
+
+    <!-- ======================================================================
+         VIEW 1: OFFICER CONTROL ROOM
+         ====================================================================== -->
+    <section id="viewOps" class="view-section active" aria-label="Officer Control Room">
+
+      <!-- Top Filter Bar -->
+      <div class="filter-bar">
+        <div class="filter-controls">
+          <div class="control-group">
+            <label class="control-label" for="roleScopeSelect">Location / Role View</label>
+            <select id="roleScopeSelect" class="gov-select">
+              <option value="national">All India Overview</option>
+              <option value="karnataka">Bengaluru &amp; Karnataka</option>
+              <option value="delhi">Delhi NCR &amp; North</option>
+              <option value="kendra04">Civic Kendra #04 (Indiranagar)</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="agencyFilterSelect">Service Department</label>
+            <select id="agencyFilterSelect" class="gov-select">
+              <option value="all">All Public Services</option>
+              <option value="hospital">Govt Hospitals &amp; Clinics (e-Hospital)</option>
+              <option value="seva">Municipal &amp; MeeSeva / Seva Sindhu Hubs</option>
+              <option value="rto">RTO &amp; Passport Kendras</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="activeInterventionsIndicator" class="active-intervention-banner">
+          <span>⚡</span>
+          <span id="activeInterventionsCountText">0 Quick Action Levers Active</span>
+        </div>
+      </div>
+
+      <!-- 3 Headline KPI Cards -->
+      <div class="kpi-grid">
+        <!-- KPI 1: Average Wait Time -->
+        <article class="card kpi-card kpi-wait">
+          <div>
+            <div class="kpi-top">
+              <span class="kpi-label">Average Wait Time</span>
+              <span id="kpiWaitBadge" class="badge badge-amber">Busy</span>
+            </div>
+            <div class="kpi-value-row">
+              <span id="kpiMedianWait" class="kpi-big-num">19 mins</span>
+              <span id="kpiWaitTrend" class="kpi-delta delta-warn">▲ +3m vs last week</span>
+            </div>
+          </div>
+          <div class="kpi-foot" id="kpiWaitFoot">
+            9 out of 10 citizens seen within <strong>35 mins</strong> · Peak rush: 10:30–13:30
+          </div>
+        </article>
+
+        <!-- KPI 2: Citizen Happiness Score -->
+        <article class="card kpi-card kpi-sat">
+          <div>
+            <div class="kpi-top">
+              <span class="kpi-label">Citizen Happiness Score</span>
+              <span id="kpiSatBadge" class="badge badge-amber">-2.4% below Goal</span>
+            </div>
+            <div class="kpi-value-row">
+              <span id="kpiSatScore" class="kpi-big-num">82.6%</span>
+              <span id="kpiSatDelta" class="kpi-delta delta-good">Goal: 85.0%</span>
+            </div>
+
+            <!-- Visual Progress Gauge -->
+            <div class="gauge-wrap">
+              <div class="gauge-track">
+                <div class="gauge-target-label">85% Goal</div>
+                <div class="gauge-target-marker"></div>
+                <div id="kpiSatGaugeFill" class="gauge-fill" style="width: 82.6%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="dept-mini-bars" id="kpiSatDeptMini">
+            <div class="dept-mini-item">Hospitals: <strong>79.5%</strong></div>
+            <div class="dept-mini-item">Seva Hub: <strong>83.4%</strong></div>
+            <div class="dept-mini-item">RTO/Pass: <strong>84.9%</strong></div>
+          </div>
+        </article>
+
+        <!-- KPI 3: Fair Access Gap (Equity) -->
+        <article class="card kpi-card kpi-equity">
+          <div>
+            <div class="kpi-top">
+              <span class="kpi-label">Fair Access Gap (Equity)</span>
+              <span id="kpiEquityBadge" class="badge badge-red">Needs Attention</span>
+            </div>
+            <div class="kpi-value-row">
+              <span id="kpiEquityGap" class="kpi-big-num">+12m</span>
+              <span id="kpiEquityTrend" class="kpi-delta delta-bad">Longer wait in outer wards</span>
+            </div>
+          </div>
+          <div class="kpi-foot" id="kpiEquityFoot">
+            Extra delay seen in <strong>rural taluks &amp; walk-in counters</strong> without online tokens.
+          </div>
+        </article>
+      </div>
+
+      <!-- Middle Analytics Grid: Hourly Rush Chart + Quick Action Levers -->
+      <div class="analytics-grid">
+        <!-- Hourly Wait Time & Rush Hour Chart -->
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Hourly Wait Time &amp; Rush Hour Chart (08:00–18:00)</h2>
+              <p class="card-subtitle">Live counter wait times compared against normal daily average</p>
+            </div>
+            <span id="peakSurgeBadge" class="badge badge-red">⚠ Morning Token Rush 11:00–13:00</span>
+          </div>
+
+          <div class="chart-legend">
+            <span class="legend-item">
+              <span class="legend-swatch" style="background: #2563eb;"></span>
+              <span>Live Wait Time (mins)</span>
+            </span>
+            <span class="legend-item">
+              <span class="legend-swatch" style="background: #dc2626;"></span>
+              <span>Heavy Rush Hour (&gt;25% above normal)</span>
+            </span>
+            <span class="legend-item">
+              <span class="legend-swatch" style="background: #0f172a; height: 3px; align-self: center;"></span>
+              <span>Normal Daily Average</span>
+            </span>
+          </div>
+
+          <div class="chart-stage" id="chartStage">
+            <svg id="hourlyChartSvg" viewBox="0 0 760 270" preserveAspectRatio="none" role="img" aria-label="Hourly Wait Time Line and Bar Chart"></svg>
+            <div id="chartTooltip" class="chart-tooltip"></div>
+          </div>
+        </article>
+
+        <!-- Quick Action Levers (Interactive Staffing & Flow Simulator) -->
+        <article class="card interventions-panel">
+          <div>
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Quick Action Levers</h2>
+                <p class="card-subtitle">Switch ON actions below to test how fast queues drop</p>
+              </div>
+              <button type="button" id="resetInterventionsBtn" class="btn btn-outline" style="padding: 0.3rem 0.65rem; font-size: 0.75rem;">Reset All</button>
+            </div>
+
+            <div class="intervention-list" id="interventionList">
+              <label class="intervention-item" data-int="rostering">
+                <div class="int-info">
+                  <div class="int-title">
+                    <span>1. Smart Shift Planning</span>
+                    <span class="int-impact-pill">-3.5m wait</span>
+                  </div>
+                  <div class="int-desc">Match staff duty hours to 2-week morning &amp; noon rush forecast</div>
+                </div>
+                <span class="switch">
+                  <input type="checkbox" id="toggleRostering" data-key="rostering" />
+                  <span class="slider"></span>
+                </span>
+              </label>
+
+              <label class="intervention-item" data-int="express">
+                <div class="int-info">
+                  <div class="int-title">
+                    <span>2. Open Fast-Track Counters</span>
+                    <span class="int-impact-pill">-4.0m wait</span>
+                  </div>
+                  <div class="int-desc">Separate quick counter for 5-min document checks &amp; biometrics</div>
+                </div>
+                <span class="switch">
+                  <input type="checkbox" id="toggleExpress" data-key="express" />
+                  <span class="slider"></span>
+                </span>
+              </label>
+
+              <label class="intervention-item" data-int="sms">
+                <div class="int-info">
+                  <div class="int-title">
+                    <span>3. Send WhatsApp / SMS Reminders</span>
+                    <span class="int-impact-pill">-2.0m · +1.8% happy</span>
+                  </div>
+                  <div class="int-desc">Auto slot alerts &amp; live token turn updates to cut missed slots</div>
+                </div>
+                <span class="switch">
+                  <input type="checkbox" id="toggleSms" data-key="sms" />
+                  <span class="slider"></span>
+                </span>
+              </label>
+
+              <label class="intervention-item" data-int="surge">
+                <div class="int-info">
+                  <div class="int-title">
+                    <span>4. Call Backup Staff Team</span>
+                    <span class="int-impact-pill">-3.0m · -4m fair gap</span>
+                  </div>
+                  <div class="int-desc">Deploy extra cross-trained officers to busy outer-ward desks</div>
+                </div>
+                <span class="switch">
+                  <input type="checkbox" id="toggleSurge" data-key="surge" />
+                  <span class="slider"></span>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <div class="simulation-summary-box">
+            <span>Live Test Impact:</span>
+            <strong id="simNetSummary" style="color: #34d399;">0.0 mins saved · +0.0% happiness</strong>
+          </div>
+        </article>
+      </div>
+
+      <!-- Department Breakdown Cards -->
+      <div class="section-heading-row">
+        <h2 class="section-heading">Department Breakdown (Click any card to filter dashboard)</h2>
+        <span style="font-size: 0.8rem; color: var(--text-secondary);">Live crowd status &amp; main delay reasons</span>
+      </div>
+
+      <div class="dept-cards-grid" id="deptCardsGrid">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <!-- Feedback & Data Health Footer -->
+      <footer class="telemetry-footer-card" aria-label="Feedback and Data Health">
+        <div class="card-header" style="margin-bottom: 0.25rem;">
+          <div>
+            <h3 class="card-title">Citizen Feedback Channels &amp; Data Health</h3>
+            <p class="card-subtitle">Automatic duplicate check, spam filter, and balanced crowd weighting across all centres</p>
+          </div>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <span class="badge badge-green">✓ Duplicate Check ON (99.5% clean)</span>
+            <span class="badge badge-blue">⚖ Crowd Balance Calibrated</span>
+          </div>
+        </div>
+
+        <div class="channels-grid">
+          <div class="channel-box">
+            <div class="channel-top">
+              <span>KIOSK TABLETS</span>
+              <span>40% share</span>
+            </div>
+            <div class="channel-count" id="chKioskCount">18,420</div>
+            <div class="channel-meta">● Centre touchscreens online</div>
+          </div>
+
+          <div class="channel-box">
+            <div class="channel-top">
+              <span>WHATSAPP / SMS LINKS</span>
+              <span>34% share</span>
+            </div>
+            <div class="channel-count" id="chSmsCount">15,650</div>
+            <div class="channel-meta">● 41.2% citizen reply rate</div>
+          </div>
+
+          <div class="channel-box">
+            <div class="channel-top">
+              <span>WEB QUICK POLLS</span>
+              <span>15% share</span>
+            </div>
+            <div class="channel-count" id="chWebCount">6,910</div>
+            <div class="channel-meta">● Portal token verified</div>
+          </div>
+
+          <div class="channel-box">
+            <div class="channel-top">
+              <span>COUNTER QR CODES</span>
+              <span>11% share</span>
+            </div>
+            <div class="channel-count" id="chQrCount">5,060</div>
+            <div class="channel-meta">● Desk scan check active</div>
+          </div>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 2: CITIZEN LIVE PORTAL
+         ====================================================================== -->
+    <section id="viewCitizen" class="view-section" aria-label="Citizen Live Portal">
+
+      <!-- Citizen Hero & PIN Code / City Search -->
+      <div class="citizen-hero">
+        <div class="citizen-hero-grid">
+          <div>
+            <h1>Check live wait times before you visit a centre</h1>
+            <p>
+              See current waiting time, best quiet hours to visit, and citizen ratings for Government Hospitals, Seva Kendras, and RTO / Passport offices near you.
+            </p>
+
+            <div class="search-box-row">
+              <input
+                type="text"
+                id="citizenSearchInput"
+                class="citizen-search-input"
+                placeholder="Enter PIN code or city (e.g. 560038, Bengaluru, Delhi, Gangavathi, Mumbai)..."
+                aria-label="Search by PIN code or city"
+              />
+              <button type="button" id="citizenSearchBtn" class="btn btn-primary" style="padding: 0.75rem 1.35rem;">
+                Search
+              </button>
+            </div>
+
+            <div class="quick-postcodes">
+              <span>Quick search:</span>
+              <button type="button" class="postcode-chip" data-query="Bengaluru">Bengaluru (560038)</button>
+              <button type="button" class="postcode-chip" data-query="Gangavathi">Gangavathi (583227)</button>
+              <button type="button" class="postcode-chip" data-query="Delhi">Delhi (110001)</button>
+              <button type="button" class="postcode-chip" data-query="Mumbai">Mumbai (400001)</button>
+              <button type="button" class="postcode-chip" data-query="">Show All Centres</button>
+            </div>
+          </div>
+
+          <div class="hero-feedback-cta-card">
+            <div style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #fde68a; margin-bottom: 0.35rem;">
+              Help Other Citizens Save Time
+            </div>
+            <h2 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 0.45rem;">
+              Visited a Government office or hospital today?
+            </h2>
+            <p style="font-size: 0.84rem; color: #e2e8f0; margin-bottom: 1rem;">
+              Tell us how long you waited and rate staff fairness in 15 seconds. Your report updates live wait times right away.
+            </p>
+            <button type="button" id="openSurveyModalBtn" class="btn btn-primary" style="width: 100%; padding: 0.75rem;">
+              + Share Your Wait Experience
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Service Filter Pills & Result Count -->
+      <div class="citizen-toolbar">
+        <div class="pill-group" role="group" aria-label="Filter by centre type">
+          <button type="button" class="filter-pill active" data-service="all">All Centres</button>
+          <button type="button" class="filter-pill" data-service="hospital">Govt Hospital / Clinic</button>
+          <button type="button" class="filter-pill" data-service="seva">Seva Kendra / Municipal</button>
+          <button type="button" class="filter-pill" data-service="rto">RTO / Passport</button>
+        </div>
+
+        <div style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600;">
+          Showing <span id="citizenSitesCount">6</span> live service centres
+        </div>
+      </div>
+
+      <!-- Live Centre Cards Grid -->
+      <div class="sites-grid" id="citizenSitesGrid">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <!-- Open Data & Privacy Notice Banner -->
+      <aside class="opendata-banner" aria-label="Open Data API and Privacy Protection">
+        <div>
+          <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.35rem;">
+            <span class="badge badge-green">India Open Government Data</span>
+            <span style="font-size:0.78rem; font-weight:700; color:var(--text-secondary);">PUBLIC API &amp; DAILY REPORTS</span>
+          </div>
+          <h3 style="font-size:1.1rem; font-weight:800; margin-bottom:0.3rem;">Free Live Data for Students, Civic Apps &amp; Researchers</h3>
+          <p style="font-size:0.84rem; color:var(--text-secondary);">
+            Connect directly to our public API or download today's centre wait-time summary in JSON or CSV format.
+          </p>
+
+          <div class="api-preview-box">
+            <div>
+              <span class="http-method">GET</span>
+              <span>https://api.sevapulse.gov.in/v1/live-waits?pincode=560038</span>
+            </div>
+            <button type="button" id="copyApiBtn" class="btn btn-outline" style="padding: 0.25rem 0.6rem; font-size: 0.72rem; flex-shrink:0;">
+              Copy Link
+            </button>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:0.65rem; margin-top:0.75rem;">
+            <button type="button" id="downloadJsonBtn" class="btn btn-secondary">
+              ↓ Download Today's Data (JSON)
+            </button>
+            <button type="button" id="downloadCsvBtn" class="btn btn-outline">
+              ↓ Download Today's Data (CSV)
+            </button>
+          </div>
+        </div>
+
+        <div class="privacy-box">
+          <div style="font-weight: 800; color: var(--text-primary); margin-bottom: 0.4rem; display:flex; align-items:center; gap:0.4rem;">
+            <span>🛡️</span>
+            <span>Your Privacy is 100% Protected</span>
+          </div>
+          <p style="margin-bottom: 0.5rem;">
+            <strong>No Aadhaar number, mobile number, or name</strong> is ever asked or stored when you check wait times or submit feedback.
+          </p>
+          <p>
+            Wait-time numbers are grouped in batches of at least 15 visitors and slightly rounded so no individual visitor can ever be tracked.
+          </p>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       QUICK FEEDBACK MODAL (CITIZEN EXPERIENCE)
+       ======================================================================== -->
+  <div id="surveyModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="surveyModalTitle">
+    <div class="modal-dialog">
+      <div class="card-header">
+        <div>
+          <h2 id="surveyModalTitle" class="card-title" style="font-size: 1.2rem;">Share Your Wait Experience</h2>
+          <p class="card-subtitle">Takes 15 seconds · No login or phone number required</p>
+        </div>
+        <button type="button" id="closeSurveyModalBtn" class="btn btn-outline" style="padding: 0.3rem 0.65rem;" aria-label="Close modal">✕</button>
+      </div>
+
+      <form id="citizenFeedbackForm">
+        <div class="form-field">
+          <label for="feedbackSiteSelect">1. Which centre did you visit?</label>
+          <select id="feedbackSiteSelect" class="gov-select" style="width: 100%;"></select>
+        </div>
+
+        <div class="form-field">
+          <label for="feedbackWaitRange">
+            2. How many minutes did you wait? <strong id="feedbackWaitDisplay" style="color: var(--gov-blue);">15 mins</strong>
+          </label>
+          <input type="range" id="feedbackWaitRange" min="0" max="90" step="1" value="15" style="width: 100%; accent-color: var(--gov-blue);" />
+          <div style="display:flex; justify-content:space-between; font-size:0.72rem; color:var(--text-muted);">
+            <span>0 mins (No wait)</span>
+            <span>45 mins</span>
+            <span>90+ mins</span>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label>3. Staff Fairness &amp; Token Transparency (1 = Poor, 5 = Very Fair)</label>
+          <div class="rating-btn-row" id="fairnessRatingGroup">
+            <button type="button" class="rating-btn" data-val="1">1 ★</button>
+            <button type="button" class="rating-btn" data-val="2">2 ★</button>
+            <button type="button" class="rating-btn" data-val="3">3 ★</button>
+            <button type="button" class="rating-btn selected" data-val="4">4 ★</button>
+            <button type="button" class="rating-btn" data-val="5">5 ★</button>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="feedbackOutcomeSelect">4. Work Status</label>
+          <select id="feedbackOutcomeSelect" class="gov-select" style="width: 100%;">
+            <option value="95">Done — My work was completed smoothly</option>
+            <option value="82" selected>Done — Completed, took a little time</option>
+            <option value="60">Pending — Told to come back with another document</option>
+            <option value="35">Not Done — Counter closed or long delay</option>
+          </select>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:0.65rem; margin-top:1.25rem;">
+          <button type="button" id="cancelSurveyBtn" class="btn btn-outline">Cancel</button>
+          <button type="submit" class="btn btn-primary">Submit Feedback</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastNotification" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- ========================================================================
+       APPLICATION STATE, INDIAN MOCK DATASETS & INTERACTIVE LOGIC
+       ======================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ----------------------------------------------------------------------
+         1. REALISTIC INDIAN PUBLIC SERVICE MOCK DATASETS
+         ---------------------------------------------------------------------- */
+      const HOURS = ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00'];
+
+      // Scope + Department Matrix for Officer Control Room
+      const OPS_DATA = {
+        national: {
+          label: 'All India Overview',
+          medianWait: 19,
+          p90Wait: 35,
+          trendText: '▲ +3m vs last week',
+          trendClass: 'delta-warn',
+          satisfaction: 82.6,
+          equityGap: 12,
+          equityDetail: 'Extra delay seen in rural taluks & walk-in counters without online tokens.',
+          baselineHourly: [10, 14, 17, 19, 20, 18, 16, 15, 16, 17, 13],
+          actualHourly:   [11, 16, 22, 29, 31, 25, 18, 17, 19, 22, 15],
+          channels: { kiosk: 18420, sms: 15650, web: 6910, qr: 5060 }
+        },
+        karnataka: {
+          label: 'Bengaluru & Karnataka',
+          medianWait: 17,
+          p90Wait: 31,
+          trendText: '▼ -1m vs last week',
+          trendClass: 'delta-good',
+          satisfaction: 84.2,
+          equityGap: 9,
+          equityDetail: 'Moderate +9m gap in North Karnataka taluk hubs during morning OPD hours.',
+          baselineHourly: [9, 13, 15, 17, 18, 16, 14, 13, 14, 15, 12],
+          actualHourly:   [10, 14, 19, 24, 26, 20, 15, 14, 16, 19, 13],
+          channels: { kiosk: 7420, sms: 6390, web: 2840, qr: 2110 }
+        },
+        delhi: {
+          label: 'Delhi NCR & North',
+          medianWait: 24,
+          p90Wait: 44,
+          trendText: '▲ +5m vs last week',
+          trendClass: 'delta-bad',
+          satisfaction: 79.4,
+          equityGap: 15,
+          equityDetail: 'Outer-ring polyclinics & RTO counters seeing +15m midday token rush.',
+          baselineHourly: [12, 16, 19, 21, 23, 20, 18, 17, 19, 21, 16],
+          actualHourly:   [14, 19, 26, 34, 36, 29, 22, 21, 24, 28, 20],
+          channels: { kiosk: 6180, sms: 5120, web: 2390, qr: 1690 }
+        },
+        kendra04: {
+          label: 'Civic Kendra #04 (Indiranagar)',
+          medianWait: 21,
+          p90Wait: 38,
+          trendText: '▲ +4m vs centre goal',
+          trendClass: 'delta-warn',
+          satisfaction: 81.5,
+          equityGap: 11,
+          equityDetail: 'Counters 3 & 4 slowed by property khata & caste/income certificate checks.',
+          baselineHourly: [11, 14, 17, 19, 20, 18, 16, 15, 16, 18, 14],
+          actualHourly:   [12, 17, 23, 30, 32, 26, 19, 18, 20, 24, 17],
+          channels: { kiosk: 1120, sms: 890, web: 410, qr: 320 }
+        }
+      };
+
+      // Department Cards Metadata
+      const AGENCY_META = {
+        all: { waitOffset: 0, satOffset: 0, equityOffset: 0 },
+        hospital: {
+          id: 'hospital',
+          name: 'Govt Hospitals & Clinics',
+          badge: 'e-Hospital OPD & Pharmacy',
+          waitOffset: 4,
+          satOffset: -3.1,
+          equityOffset: 3,
+          baseWait: 23,
+          baseSat: 79.5,
+          noShowRate: '13.8%',
+          driverLabel: 'Main Rush Reason',
+          driverValue: 'Seasonal fever OPD rush & missed morning slots',
+          statusClass: 'badge-red',
+          statusText: 'Heavy Rush'
+        },
+        seva: {
+          id: 'seva',
+          name: 'Municipal & Seva Kendras',
+          badge: 'Seva Sindhu / MeeSeva',
+          waitOffset: -1,
+          satOffset: 0.8,
+          equityOffset: 1,
+          baseWait: 18,
+          baseSat: 83.4,
+          noShowRate: '9.2%',
+          driverLabel: 'Main Rush Reason',
+          driverValue: 'Certificate deadlines & document verification',
+          statusClass: 'badge-amber',
+          statusText: 'Busy'
+        },
+        rto: {
+          id: 'rto',
+          name: 'RTO & Passport Kendras',
+          badge: 'DL, RC & Passport Seva',
+          waitOffset: -3,
+          satOffset: 2.3,
+          equityOffset: -2,
+          baseWait: 16,
+          baseSat: 84.9,
+          noShowRate: '6.1%',
+          driverLabel: 'Main Rush Reason',
+          driverValue: 'Driving licence renewal & biometric slot spikes',
+          statusClass: 'badge-green',
+          statusText: 'Normal'
+        }
+      };
+
+      // Quick Action Levers Impact Definitions
+      const INTERVENTIONS = {
+        rostering: { waitReduction: 3.5, satBoost: 1.1, equityReduction: 1.5, label: 'Smart Shift Planning' },
+        express:   { waitReduction: 4.0, satBoost: 1.4, equityReduction: 1.0, label: 'Fast-Track Counters' },
+        sms:       { waitReduction: 2.0, satBoost: 1.8, equityReduction: 1.5, label: 'WhatsApp / SMS Reminders' },
+        surge:     { waitReduction: 3.0, satBoost: 1.3, equityReduction: 4.0, label: 'Backup Staff Team' }
+      };
+
+      // Citizen Live Portal Centres Dataset
+      const CITIZEN_SITES = [
+        {
+          id: 'site-1',
+          name: 'Indiranagar Civic Kendra #04 (Seva Sindhu)',
+          serviceType: 'seva',
+          serviceLabel: 'Seva Kendra / Municipal',
+          city: 'Bengaluru',
+          pincode: '560038',
+          distance: '0.7 km',
+          waitMins: 21,
+          quietWindow: '14:30 – 16:30',
+          satisfaction: 83.4,
+          reportsCount: 246
+        },
+        {
+          id: 'site-2',
+          name: 'Sub-Divisional Govt Hospital OPD (e-Hospital)',
+          serviceType: 'hospital',
+          serviceLabel: 'Govt Hospital / Clinic',
+          city: 'Gangavathi',
+          pincode: '583227',
+          distance: '1.1 km',
+          waitMins: 16,
+          quietWindow: '15:00 – 17:00',
+          satisfaction: 84.8,
+          reportsCount: 164
+        },
+        {
+          id: 'site-3',
+          name: 'Connaught Place Passport & RTO Seva Kendra',
+          serviceType: 'rto',
+          serviceLabel: 'RTO / Passport',
+          city: 'Delhi',
+          pincode: '110001',
+          distance: '1.3 km',
+          waitMins: 13,
+          quietWindow: '09:30 – 11:00',
+          satisfaction: 87.2,
+          reportsCount: 312
+        },
+        {
+          id: 'site-4',
+          name: 'Safdarjung Polyclinic & Walk-In OPD',
+          serviceType: 'hospital',
+          serviceLabel: 'Govt Hospital / Clinic',
+          city: 'Delhi',
+          pincode: '110029',
+          distance: '2.1 km',
+          waitMins: 28,
+          quietWindow: '08:00 – 09:30',
+          satisfaction: 78.6,
+          reportsCount: 289
+        },
+        {
+          id: 'site-5',
+          name: 'Fort BMC Citizen Facilitation Centre',
+          serviceType: 'seva',
+          serviceLabel: 'Seva Kendra / Municipal',
+          city: 'Mumbai',
+          pincode: '400001',
+          distance: '0.9 km',
+          waitMins: 14,
+          quietWindow: '14:00 – 16:00',
+          satisfaction: 85.9,
+          reportsCount: 195
+        },
+        {
+          id: 'site-6',
+          name: 'Koramangala RTO & Smart Card Counter',
+          serviceType: 'rto',
+          serviceLabel: 'RTO / Passport',
+          city: 'Bengaluru',
+          pincode: '560034',
+          distance: '1.8 km',
+          waitMins: 17,
+          quietWindow: '10:00 – 11:30',
+          satisfaction: 84.1,
+          reportsCount: 178
+        }
+      ];
+
+      /* ----------------------------------------------------------------------
+         2. APPLICATION STATE
+         ---------------------------------------------------------------------- */
+      const state = {
+        mode: 'ops', // 'ops' | 'citizen'
+        scope: 'national',
+        agency: 'all',
+        interventions: {
+          rostering: false,
+          express: false,
+          sms: false,
+          surge: false
+        },
+        citizenSearch: '',
+        citizenServiceFilter: 'all',
+        selectedFairness: 4
+      };
+
+      /* ----------------------------------------------------------------------
+         3. DOM ELEMENT REFERENCES
+         ---------------------------------------------------------------------- */
+      const els = {
+        btnModeOps: document.getElementById('btnModeOps'),
+        btnModeCitizen: document.getElementById('btnModeCitizen'),
+        viewOps: document.getElementById('viewOps'),
+        viewCitizen: document.getElementById('viewCitizen'),
+        liveClock: document.getElementById('liveClock'),
+
+        // Ops Controls
+        roleScopeSelect: document.getElementById('roleScopeSelect'),
+        agencyFilterSelect: document.getElementById('agencyFilterSelect'),
+        activeInterventionsCountText: document.getElementById('activeInterventionsCountText'),
+        resetInterventionsBtn: document.getElementById('resetInterventionsBtn'),
+
+        // KPIs
+        kpiMedianWait: document.getElementById('kpiMedianWait'),
+        kpiWaitBadge: document.getElementById('kpiWaitBadge'),
+        kpiWaitTrend: document.getElementById('kpiWaitTrend'),
+        kpiWaitFoot: document.getElementById('kpiWaitFoot'),
+
+        kpiSatScore: document.getElementById('kpiSatScore'),
+        kpiSatBadge: document.getElementById('kpiSatBadge'),
+        kpiSatGaugeFill: document.getElementById('kpiSatGaugeFill'),
+        kpiSatDeptMini: document.getElementById('kpiSatDeptMini'),
+
+        kpiEquityGap: document.getElementById('kpiEquityGap'),
+        kpiEquityBadge: document.getElementById('kpiEquityBadge'),
+        kpiEquityTrend: document.getElementById('kpiEquityTrend'),
+        kpiEquityFoot: document.getElementById('kpiEquityFoot'),
+
+        // Chart & Interventions
+        hourlyChartSvg: document.getElementById('hourlyChartSvg'),
+        chartStage: document.getElementById('chartStage'),
+        chartTooltip: document.getElementById('chartTooltip'),
+        peakSurgeBadge: document.getElementById('peakSurgeBadge'),
+        simNetSummary: document.getElementById('simNetSummary'),
+        deptCardsGrid: document.getElementById('deptCardsGrid'),
+
+        // Channels
+        chKioskCount: document.getElementById('chKioskCount'),
+        chSmsCount: document.getElementById('chSmsCount'),
+        chWebCount: document.getElementById('chWebCount'),
+        chQrCount: document.getElementById('chQrCount'),
+
+        // Citizen Portal
+        citizenSearchInput: document.getElementById('citizenSearchInput'),
+        citizenSearchBtn: document.getElementById('citizenSearchBtn'),
+        citizenSitesGrid: document.getElementById('citizenSitesGrid'),
+        citizenSitesCount: document.getElementById('citizenSitesCount'),
+        copyApiBtn: document.getElementById('copyApiBtn'),
+        downloadJsonBtn: document.getElementById('downloadJsonBtn'),
+        downloadCsvBtn: document.getElementById('downloadCsvBtn'),
+
+        // Modal & Toast
+        openSurveyModalBtn: document.getElementById('openSurveyModalBtn'),
+        surveyModalBackdrop: document.getElementById('surveyModalBackdrop'),
+        closeSurveyModalBtn: document.getElementById('closeSurveyModalBtn'),
+        cancelSurveyBtn: document.getElementById('cancelSurveyBtn'),
+        citizenFeedbackForm: document.getElementById('citizenFeedbackForm'),
+        feedbackSiteSelect: document.getElementById('feedbackSiteSelect'),
+        feedbackWaitRange: document.getElementById('feedbackWaitRange'),
+        feedbackWaitDisplay: document.getElementById('feedbackWaitDisplay'),
+        fairnessRatingGroup: document.getElementById('fairnessRatingGroup'),
+        feedbackOutcomeSelect: document.getElementById('feedbackOutcomeSelect'),
+        toastNotification: document.getElementById('toastNotification')
+      };
+
+      /* ----------------------------------------------------------------------
+         4. HELPER UTILITIES
+         ---------------------------------------------------------------------- */
+      function showToast(message) {
+        els.toastNotification.textContent = message;
+        els.toastNotification.classList.add('show');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => {
+          els.toastNotification.classList.remove('show');
+        }, 3800);
+      }
+
+      function updateLiveClock() {
+        const now = new Date();
+        const formatted = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        els.liveClock.textContent = `Updated ${formatted} IST`;
+      }
+
+      function getInterventionDeltas() {
+        let waitSaved = 0;
+        let satGain = 0;
+        let equitySaved = 0;
+        let activeCount = 0;
+
+        Object.keys(state.interventions).forEach((key) => {
+          if (state.interventions[key]) {
+            activeCount++;
+            waitSaved += INTERVENTIONS[key].waitReduction;
+            satGain += INTERVENTIONS[key].satBoost;
+            equitySaved += INTERVENTIONS[key].equityReduction;
+          }
+        });
+
+        return { waitSaved, satGain, equitySaved, activeCount };
+      }
+
+      /* ----------------------------------------------------------------------
+         5. VIEW 1: OFFICER CONTROL ROOM RENDER ENGINE
+         ---------------------------------------------------------------------- */
+      function renderOperationsDashboard() {
+        const base = OPS_DATA[state.scope];
+        const agencyMod = AGENCY_META[state.agency];
+        const deltas = getInterventionDeltas();
+
+        // Compute simulated headline metrics
+        const rawWait = base.medianWait + agencyMod.waitOffset - deltas.waitSaved;
+        const simWait = Math.max(5, Math.round(rawWait * 10) / 10);
+        const simP90 = Math.max(10, Math.round(base.p90Wait + agencyMod.waitOffset * 1.4 - deltas.waitSaved * 1.6));
+
+        const rawSat = base.satisfaction + agencyMod.satOffset + deltas.satGain;
+        const simSat = Math.min(98.5, Math.max(60, Math.round(rawSat * 10) / 10));
+        const targetDiff = Math.round((simSat - 85.0) * 10) / 10;
+
+        const rawEquity = base.equityGap + agencyMod.equityOffset - deltas.equitySaved;
+        const simEquity = Math.max(1, Math.round(rawEquity));
+
+        // Update Intervention Badges & Net Summary
+        els.activeInterventionsCountText.textContent =
+          `${deltas.activeCount} Quick Action Lever${deltas.activeCount === 1 ? '' : 's'} Active`;
+        els.simNetSummary.textContent =
+          `-${deltas.waitSaved.toFixed(1)} mins saved · +${deltas.satGain.toFixed(1)}% happiness`;
+
+        // KPI 1: Average Wait Time
+        els.kpiMedianWait.textContent = `${simWait} mins`;
+        if (simWait <= 15) {
+          els.kpiWaitBadge.className = 'badge badge-green';
+          els.kpiWaitBadge.textContent = 'Normal';
+          els.kpiWaitTrend.className = 'kpi-delta delta-good';
+          els.kpiWaitTrend.textContent = deltas.waitSaved > 0 ? `▼ -${deltas.waitSaved.toFixed(1)}m via levers` : '▼ -2m vs last week';
+        } else if (simWait <= 21) {
+          els.kpiWaitBadge.className = 'badge badge-amber';
+          els.kpiWaitBadge.textContent = 'Busy';
+          els.kpiWaitTrend.className = 'kpi-delta delta-warn';
+          els.kpiWaitTrend.textContent = deltas.waitSaved > 0 ? `▼ -${deltas.waitSaved.toFixed(1)}m via levers` : base.trendText;
+        } else {
+          els.kpiWaitBadge.className = 'badge badge-red';
+          els.kpiWaitBadge.textContent = 'Heavy Rush';
+          els.kpiWaitTrend.className = 'kpi-delta delta-bad';
+          els.kpiWaitTrend.textContent = base.trendText;
+        }
+        els.kpiWaitFoot.innerHTML = `9 out of 10 citizens seen within <strong>${simP90} mins</strong> · Area: ${base.label}`;
+
+        // KPI 2: Citizen Happiness Score
+        els.kpiSatScore.textContent = `${simSat.toFixed(1)}%`;
+        els.kpiSatGaugeFill.style.width = `${Math.min(100, simSat)}%`;
+        if (targetDiff >= 0) {
+          els.kpiSatBadge.className = 'badge badge-green';
+          els.kpiSatBadge.textContent = `+${targetDiff.toFixed(1)}% Above Goal`;
+        } else {
+          els.kpiSatBadge.className = 'badge badge-amber';
+          els.kpiSatBadge.textContent = `${targetDiff.toFixed(1)}% below Goal`;
+        }
+
+        const hospSat = Math.min(99, (AGENCY_META.hospital.baseSat + deltas.satGain * 0.9)).toFixed(1);
+        const sevaSat = Math.min(99, (AGENCY_META.seva.baseSat + deltas.satGain * 0.9)).toFixed(1);
+        const rtoSat = Math.min(99, (AGENCY_META.rto.baseSat + deltas.satGain * 0.9)).toFixed(1);
+        els.kpiSatDeptMini.innerHTML = `
+          <div class="dept-mini-item">Hospitals: <strong>${hospSat}%</strong></div>
+          <div class="dept-mini-item">Seva Hub: <strong>${sevaSat}%</strong></div>
+          <div class="dept-mini-item">RTO/Pass: <strong>${rtoSat}%</strong></div>
+        `;
+
+        // KPI 3: Fair Access Gap (Equity)
+        els.kpiEquityGap.textContent = `+${simEquity}m`;
+        if (simEquity <= 6) {
+          els.kpiEquityBadge.className = 'badge badge-green';
+          els.kpiEquityBadge.textContent = 'Fair Access';
+          els.kpiEquityTrend.className = 'kpi-delta delta-good';
+          els.kpiEquityTrend.textContent = 'Equal wait across all wards';
+        } else if (simEquity <= 10) {
+          els.kpiEquityBadge.className = 'badge badge-amber';
+          els.kpiEquityBadge.textContent = 'Watchlist';
+          els.kpiEquityTrend.className = 'kpi-delta delta-warn';
+          els.kpiEquityTrend.textContent = 'Slight delay in outer wards';
+        } else {
+          els.kpiEquityBadge.className = 'badge badge-red';
+          els.kpiEquityBadge.textContent = 'Needs Attention';
+          els.kpiEquityTrend.className = 'kpi-delta delta-bad';
+          els.kpiEquityTrend.textContent = 'Longer wait in outer wards';
+        }
+        els.kpiEquityFoot.textContent = base.equityDetail;
+
+        // Channels Ingestion Stats
+        els.chKioskCount.textContent = base.channels.kiosk.toLocaleString('en-IN');
+        els.chSmsCount.textContent = base.channels.sms.toLocaleString('en-IN');
+        els.chWebCount.textContent = base.channels.web.toLocaleString('en-IN');
+        els.chQrCount.textContent = base.channels.qr.toLocaleString('en-IN');
+
+        // Render Department Cards & SVG Chart
+        renderDepartmentCards(deltas);
+        renderHourlyChart(base, agencyMod, deltas);
+      }
+
+      function renderDepartmentCards(deltas) {
+        const depts = ['hospital', 'seva', 'rto'];
+        els.deptCardsGrid.innerHTML = depts.map((key) => {
+          const d = AGENCY_META[key];
+          const isSelected = state.agency === key;
+          const simWait = Math.max(5, Math.round(d.baseWait - deltas.waitSaved * 0.85));
+          const simSat = Math.min(98.5, (d.baseSat + deltas.satGain * 0.9)).toFixed(1);
+
+          return `
+            <article class="card dept-card ${isSelected ? 'selected' : ''}" data-dept="${key}" tabindex="0" role="button" aria-pressed="${isSelected}">
+              <div class="card-header" style="margin-bottom:0.35rem;">
+                <div>
+                  <h3 class="card-title">${d.name}</h3>
+                  <p class="card-subtitle">${d.badge}</p>
+                </div>
+                <span class="badge ${d.statusClass}">${d.statusText}</span>
+              </div>
+
+              <div class="dept-metrics-row">
+                <div>
+                  <div class="dept-stat-label">Avg Wait</div>
+                  <div class="dept-stat-val">${simWait}m</div>
+                </div>
+                <div>
+                  <div class="dept-stat-label">Happiness</div>
+                  <div class="dept-stat-val">${simSat}%</div>
+                </div>
+                <div>
+                  <div class="dept-stat-label">Missed Slots</div>
+                  <div class="dept-stat-val">${d.noShowRate}</div>
+                </div>
+              </div>
+
+              <div class="dept-driver-tag">
+                <span><strong>${d.driverLabel}:</strong> ${d.driverValue}</span>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        // Attach click & keyboard handlers to filter by department
+        els.deptCardsGrid.querySelectorAll('.dept-card').forEach((card) => {
+          const toggleDept = () => {
+            const clickedDept = card.getAttribute('data-dept');
+            state.agency = state.agency === clickedDept ? 'all' : clickedDept;
+            els.agencyFilterSelect.value = state.agency;
+            renderOperationsDashboard();
+            showToast(
+              state.agency === 'all'
+                ? 'Filter cleared: Showing all public services'
+                : `Filtered view to ${AGENCY_META[state.agency].name}`
+            );
+          };
+          card.addEventListener('click', toggleDept);
+          card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              toggleDept();
+            }
+          });
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         6. CUSTOM INTERACTIVE SVG HOURLY RUSH CHART
+         ---------------------------------------------------------------------- */
+      function renderHourlyChart(base, agencyMod, deltas) {
+        const svg = els.hourlyChartSvg;
+        const W = 760;
+        const H = 270;
+        const pad = { top: 22, right: 24, bottom: 34, left: 42 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+
+        // Calculate series values with peak-hour sensitivity for interventions
+        const baselineSeries = base.baselineHourly.map((v) => Math.max(4, v + Math.round(agencyMod.waitOffset * 0.6)));
+        const simulatedSeries = base.actualHourly.map((v, idx) => {
+          // Morning Token Rush (10:00-13:00, indices 2..5) benefits extra from Smart Shift & Fast-Track
+          const isPeakHour = idx >= 2 && idx <= 5;
+          const peakMultiplier = isPeakHour ? 1.25 : 0.85;
+          const adjusted = v + agencyMod.waitOffset - deltas.waitSaved * peakMultiplier;
+          return Math.max(4, Math.round(adjusted * 10) / 10);
+        });
+
+        const maxVal = Math.max(40, ...baselineSeries, ...simulatedSeries) + 4;
+        const stepX = plotW / HOURS.length;
+        const barW = Math.min(34, stepX * 0.56);
+
+        // Flag rush hours (>25% above normal daily average)
+        let anomalyHours = [];
+        simulatedSeries.forEach((val, idx) => {
+          if (val > baselineSeries[idx] * 1.25) {
+            anomalyHours.push(HOURS[idx]);
+          }
+        });
+
+        if (anomalyHours.length > 0) {
+          els.peakSurgeBadge.className = 'badge badge-red';
+          els.peakSurgeBadge.textContent = `⚠ Morning Token Rush: ${anomalyHours[0]}–${anomalyHours[anomalyHours.length - 1]}`;
+        } else {
+          els.peakSurgeBadge.className = 'badge badge-green';
+          els.peakSurgeBadge.textContent = '✓ Smooth Flow All Day';
+        }
+
+        let svgContent = '';
+
+        // Horizontal Y-axis gridlines
+        const yTicks = [0, 10, 20, 30, 40];
+        yTicks.forEach((tick) => {
+          if (tick <= maxVal) {
+            const y = pad.top + plotH - (tick / maxVal) * plotH;
+            svgContent += `
+              <line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="#cbd5e1" stroke-dasharray="${tick === 0 ? '0' : '4 4'}" stroke-width="1" />
+              <text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#475569" font-weight="600">${tick}m</text>
+            `;
+          }
+        });
+
+        // Subtle Morning Token Rush Window Highlight Band (10:00 to 13:00)
+        const bandX1 = pad.left + 2 * stepX;
+        const bandW = 4 * stepX;
+        svgContent += `
+          <rect x="${bandX1}" y="${pad.top}" width="${bandW}" height="${plotH}" fill="rgba(249, 115, 22, 0.07)" rx="4" />
+          <text x="${bandX1 + bandW / 2}" y="${pad.top + 13}" text-anchor="middle" font-size="10" fill="#c2410c" font-weight="700">MORNING RUSH WINDOW</text>
+        `;
+
+        // Bars for Live Wait Time
+        let baselinePoints = [];
+        HOURS.forEach((hour, idx) => {
+          const centerX = pad.left + idx * stepX + stepX / 2;
+          const val = simulatedSeries[idx];
+          const baseVal = baselineSeries[idx];
+          const isAnomaly = val > baseVal * 1.25;
+
+          const barH = (val / maxVal) * plotH;
+          const barY = pad.top + plotH - barH;
+          const barColor = isAnomaly ? '#dc2626' : '#2563eb';
+
+          svgContent += `
+            <rect
+              class="chart-bar"
+              data-idx="${idx}"
+              x="${centerX - barW / 2}"
+              y="${barY}"
+              width="${barW}"
+              height="${barH}"
+              rx="4"
+              fill="${barColor}"
+              opacity="0.9"
+              style="cursor:pointer; transition: opacity 150ms;"
+            />
+            <text x="${centerX}" y="${H - 10}" text-anchor="middle" font-size="11" fill="#475569" font-weight="600">${hour}</text>
+          `;
+
+          const baseY = pad.top + plotH - (baseVal / maxVal) * plotH;
+          baselinePoints.push(`${centerX},${baseY}`);
+        });
+
+        // Normal Daily Average Polyline + Nodes
+        svgContent += `
+          <polyline
+            fill="none"
+            stroke="#0f172a"
+            stroke-width="2.5"
+            stroke-dasharray="5 3"
+            points="${baselinePoints.join(' ')}"
+          />
+        `;
+
+        baselinePoints.forEach((pt) => {
+          const [cx, cy] = pt.split(',');
+          svgContent += `<circle cx="${cx}" cy="${cy}" r="3.5" fill="#ffffff" stroke="#0f172a" stroke-width="2" />`;
+        });
+
+        svg.innerHTML = svgContent;
+
+        // Interactive Tooltip Hover Listeners
+        svg.querySelectorAll('.chart-bar').forEach((bar) => {
+          bar.addEventListener('mouseenter', () => {
+            const idx = Number(bar.getAttribute('data-idx'));
+            const val = simulatedSeries[idx];
+            const bVal = baselineSeries[idx];
+            const diff = Math.round((val - bVal) * 10) / 10;
+            const isAnomaly = val > bVal * 1.25;
+
+            bar.setAttribute('opacity', '1');
+            els.chartTooltip.innerHTML = `
+              <div style="font-weight:800; margin-bottom:4px; color:#93c5fd;">${HOURS[idx]} – ${HOURS[idx].slice(0,2)}:59</div>
+              <div>Live Wait Time: <strong>${val} mins</strong></div>
+              <div>Normal Average: <strong>${bVal} mins</strong></div>
+              <div style="margin-top:4px; color:${isAnomaly ? '#fca5a5' : '#6ee7b7'}; font-weight:700;">
+                ${diff >= 0 ? `+${diff}m above normal` : `${diff}m faster than normal`} ${isAnomaly ? '(HEAVY RUSH)' : ''}
+              </div>
+            `;
+            els.chartTooltip.classList.add('visible');
+          });
+
+          bar.addEventListener('mousemove', (e) => {
+            const rect = els.chartStage.getBoundingClientRect();
+            const relX = e.clientX - rect.left;
+            const relY = e.clientY - rect.top;
+            els.chartTooltip.style.left = `${Math.min(rect.width - 105, Math.max(105, relX))}px`;
+            els.chartTooltip.style.top = `${Math.max(75, relY)}px`;
+          });
+
+          bar.addEventListener('mouseleave', () => {
+            bar.setAttribute('opacity', '0.9');
+            els.chartTooltip.classList.remove('visible');
+          });
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         7. VIEW 2: CITIZEN LIVE PORTAL RENDER ENGINE
+         ---------------------------------------------------------------------- */
+      function renderCitizenPortal() {
+        const query = state.citizenSearch.trim().toLowerCase();
+        const deltas = getInterventionDeltas();
+
+        const filtered = CITIZEN_SITES.filter((site) => {
+          const matchesService = state.citizenServiceFilter === 'all' || site.serviceType === state.citizenServiceFilter;
+          const matchesQuery =
+            !query ||
+            site.name.toLowerCase().includes(query) ||
+            site.city.toLowerCase().includes(query) ||
+            site.pincode.toLowerCase().includes(query);
+          return matchesService && matchesQuery;
+        });
+
+        els.citizenSitesCount.textContent = filtered.length;
+
+        if (filtered.length === 0) {
+          els.citizenSitesGrid.innerHTML = `
+            <div class="card" style="grid-column: 1 / -1; text-align:center; padding: 2.5rem;">
+              <h3 class="card-title" style="margin-bottom:0.4rem;">No service centres found for "${state.citizenSearch}"</h3>
+              <p class="card-subtitle" style="margin-bottom:1rem;">Try searching Bengaluru, Gangavathi, Delhi, Mumbai, or click Show All Centres.</p>
+              <button type="button" id="clearCitizenSearchBtn" class="btn btn-secondary">Show All Centres</button>
+            </div>
+          `;
+          document.getElementById('clearCitizenSearchBtn').addEventListener('click', () => {
+            state.citizenSearch = '';
+            state.citizenServiceFilter = 'all';
+            els.citizenSearchInput.value = '';
+            document.querySelectorAll('.filter-pill').forEach((p) => p.classList.toggle('active', p.dataset.service === 'all'));
+            renderCitizenPortal();
+          });
+          return;
+        }
+
+        els.citizenSitesGrid.innerHTML = filtered.map((site) => {
+          // Reflect officer action levers in live public wait times too
+          const liveWait = Math.max(4, Math.round(site.waitMins - deltas.waitSaved * 0.75));
+          let crowdClass = 'badge-green';
+          let crowdText = 'Low Crowd';
+
+          if (liveWait > 22) {
+            crowdClass = 'badge-red';
+            crowdText = 'Heavy Crowd';
+          } else if (liveWait >= 15) {
+            crowdClass = 'badge-amber';
+            crowdText = 'Moderate';
+          }
+
+          return `
+            <article class="card site-card">
+              <div>
+                <div class="card-header" style="margin-bottom: 0.4rem;">
+                  <span class="badge badge-blue">${site.serviceLabel}</span>
+                  <span class="badge ${crowdClass}">${crowdText}</span>
+                </div>
+
+                <h3 class="card-title">${site.name}</h3>
+                <p class="card-subtitle">${site.city} · PIN <strong>${site.pincode}</strong> (${site.distance})</p>
+
+                <div class="site-wait-highlight">
+                  <div>
+                    <div style="font-size:0.72rem; font-weight:700; text-transform:uppercase; color:var(--text-secondary);">Live Wait Time</div>
+                    <div class="site-wait-mins">${liveWait} mins</div>
+                  </div>
+                  <div style="text-align:right;">
+                    <div style="font-size:0.72rem; color:var(--text-secondary);">Citizen Rating</div>
+                    <div style="font-size:1.1rem; font-weight:800; color:var(--status-green);">${site.satisfaction.toFixed(1)}%</div>
+                  </div>
+                </div>
+
+                <div class="site-meta-list">
+                  <div class="site-meta-row">
+                    <span>Best Quiet Time to Visit:</span>
+                    <strong style="color: var(--gov-blue-dark);">${site.quietWindow}</strong>
+                  </div>
+                  <div class="site-meta-row">
+                    <span>Today's Citizen Reports:</span>
+                    <strong>${site.reportsCount} visitors</strong>
+                  </div>
+                </div>
+              </div>
+
+              <button type="button" class="btn btn-outline quick-site-report-btn" data-site-id="${site.id}" style="width:100%;">
+                Share Wait Time at This Centre
+              </button>
+            </article>
+          `;
+        }).join('');
+
+        // Wire per-card feedback buttons
+        els.citizenSitesGrid.querySelectorAll('.quick-site-report-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            openFeedbackModal(btn.getAttribute('data-site-id'));
+          });
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         8. MODAL & OPEN DATA EXPORT HANDLERS
+         ---------------------------------------------------------------------- */
+      function populateFeedbackSiteDropdown() {
+        els.feedbackSiteSelect.innerHTML = CITIZEN_SITES.map(
+          (s) => `<option value="${s.id}">${s.name} (PIN ${s.pincode})</option>`
+        ).join('');
+      }
+
+      function openFeedbackModal(preselectSiteId) {
+        if (preselectSiteId) {
+          els.feedbackSiteSelect.value = preselectSiteId;
+        }
+        els.surveyModalBackdrop.classList.add('open');
+      }
+
+      function closeFeedbackModal() {
+        els.surveyModalBackdrop.classList.remove('open');
+      }
+
+      function triggerDownload(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      /* ----------------------------------------------------------------------
+         9. EVENT LISTENERS & INITIALIZATION
+         ---------------------------------------------------------------------- */
+      function switchMode(newMode) {
+        state.mode = newMode;
+        const isOps = newMode === 'ops';
+
+        els.btnModeOps.classList.toggle('active', isOps);
+        els.btnModeOps.setAttribute('aria-pressed', String(isOps));
+        els.btnModeCitizen.classList.toggle('active', !isOps);
+        els.btnModeCitizen.setAttribute('aria-pressed', String(!isOps));
+
+        els.viewOps.classList.toggle('active', isOps);
+        els.viewCitizen.classList.toggle('active', !isOps);
+
+        if (isOps) {
+          renderOperationsDashboard();
+        } else {
+          renderCitizenPortal();
+        }
+      }
+
+      function init() {
+        updateLiveClock();
+        setInterval(updateLiveClock, 1000);
+
+        populateFeedbackSiteDropdown();
+
+        // Mode Switcher
+        els.btnModeOps.addEventListener('click', () => switchMode('ops'));
+        els.btnModeCitizen.addEventListener('click', () => switchMode('citizen'));
+
+        // Operations Filters
+        els.roleScopeSelect.addEventListener('change', (e) => {
+          state.scope = e.target.value;
+          renderOperationsDashboard();
+        });
+
+        els.agencyFilterSelect.addEventListener('change', (e) => {
+          state.agency = e.target.value;
+          renderOperationsDashboard();
+        });
+
+        // Quick Action Levers Toggles
+        document.querySelectorAll('#interventionList input[type="checkbox"]').forEach((checkbox) => {
+          checkbox.addEventListener('change', (e) => {
+            const key = e.target.getAttribute('data-key');
+            state.interventions[key] = e.target.checked;
+            e.target.closest('.intervention-item').classList.toggle('active', e.target.checked);
+            renderOperationsDashboard();
+          });
+        });
+
+        els.resetInterventionsBtn.addEventListener('click', () => {
+          Object.keys(state.interventions).forEach((k) => (state.interventions[k] = false));
+          document.querySelectorAll('#interventionList input[type="checkbox"]').forEach((cb) => {
+            cb.checked = false;
+            cb.closest('.intervention-item').classList.remove('active');
+          });
+          renderOperationsDashboard();
+          showToast('All quick action levers reset.');
+        });
+
+        // Citizen Search & Service Pills
+        els.citizenSearchBtn.addEventListener('click', () => {
+          state.citizenSearch = els.citizenSearchInput.value;
+          renderCitizenPortal();
+        });
+
+        els.citizenSearchInput.addEventListener('input', (e) => {
+          state.citizenSearch = e.target.value;
+          renderCitizenPortal();
+        });
+
+        document.querySelectorAll('.postcode-chip').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            const q = chip.getAttribute('data-query');
+            els.citizenSearchInput.value = q;
+            state.citizenSearch = q;
+            renderCitizenPortal();
+          });
+        });
+
+        document.querySelectorAll('.filter-pill').forEach((pill) => {
+          pill.addEventListener('click', () => {
+            document.querySelectorAll('.filter-pill').forEach((p) => p.classList.remove('active'));
+            pill.classList.add('active');
+            state.citizenServiceFilter = pill.getAttribute('data-service');
+            renderCitizenPortal();
+          });
+        });
+
+        // Quick Feedback Modal Interactions
+        els.openSurveyModalBtn.addEventListener('click', () => openFeedbackModal());
+        els.closeSurveyModalBtn.addEventListener('click', closeFeedbackModal);
+        els.cancelSurveyBtn.addEventListener('click', closeFeedbackModal);
+        els.surveyModalBackdrop.addEventListener('click', (e) => {
+          if (e.target === els.surveyModalBackdrop) closeFeedbackModal();
+        });
+
+        els.feedbackWaitRange.addEventListener('input', (e) => {
+          els.feedbackWaitDisplay.textContent = `${e.target.value} mins`;
+        });
+
+        els.fairnessRatingGroup.querySelectorAll('.rating-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            els.fairnessRatingGroup.querySelectorAll('.rating-btn').forEach((b) => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            state.selectedFairness = Number(btn.getAttribute('data-val'));
+          });
+        });
+
+        els.citizenFeedbackForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const siteId = els.feedbackSiteSelect.value;
+          const reportedWait = Number(els.feedbackWaitRange.value);
+          const outcomeSat = Number(els.feedbackOutcomeSelect.value);
+          const site = CITIZEN_SITES.find((s) => s.id === siteId);
+
+          if (site) {
+            site.waitMins = Math.max(2, Math.round(site.waitMins * 0.7 + reportedWait * 0.3));
+            const fairnessScore = state.selectedFairness * 20;
+            const compositeReportSat = outcomeSat * 0.7 + fairnessScore * 0.3;
+            site.satisfaction = Math.round((site.satisfaction * 0.85 + compositeReportSat * 0.15) * 10) / 10;
+            site.reportsCount += 1;
+          }
+
+          closeFeedbackModal();
+          renderCitizenPortal();
+          showToast(`Dhanyawad! Your ${reportedWait}m wait update is now live for ${site.name}.`);
+        });
+
+        // Open Data API Copy & Downloads
+        els.copyApiBtn.addEventListener('click', () => {
+          const endpoint = 'https://api.sevapulse.gov.in/v1/live-waits?pincode=560038';
+          const temp = document.createElement('textarea');
+          temp.value = endpoint;
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand('copy');
+          document.body.removeChild(temp);
+          showToast('Public API link copied!');
+        });
+
+        els.downloadJsonBtn.addEventListener('click', () => {
+          const payload = {
+            platform: 'SevaPulse India Open Data',
+            generatedAt: new Date().toISOString(),
+            privacyNote: 'Zero Aadhaar/mobile numbers stored; batch rounded for citizen privacy',
+            centres: CITIZEN_SITES
+          };
+          triggerDownload('sevapulse-india-live-waits.json', JSON.stringify(payload, null, 2), 'application/json');
+          showToast("Downloaded today's wait-time report (JSON).");
+        });
+
+        els.downloadCsvBtn.addEventListener('click', () => {
+          const headers = ['centre_id,name,service_type,city,pincode,wait_mins,quiet_hours,citizen_rating_pct,visitor_reports'];
+          const rows = CITIZEN_SITES.map(
+            (s) => `"${s.id}","${s.name}","${s.serviceLabel}","${s.city}","${s.pincode}",${s.waitMins},"${s.quietWindow}",${s.satisfaction},${s.reportsCount}`
+          );
+          triggerDownload('sevapulse-india-live-waits.csv', [headers, ...rows].join('\n'), 'text/csv');
+          showToast("Downloaded today's wait-time report (CSV).");
+        });
+
+        // Initial Render
+        renderOperationsDashboard();
+        renderCitizenPortal();
+      }
+
+      window.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
